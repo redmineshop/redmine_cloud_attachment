@@ -11,7 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bulk download keeps Redmine's `attachments_visible?` check, so a user who can see a project but cannot view its files does not receive the archive
 - Object keys reject percent-encoded `..` / slash segments, and presigned URL paths reject encoded dot segments
-- Destroying a cloud attachment no longer downloads the object in order to delete a local path
+- Destroying a cloud attachment no longer downloads the object in order to delete a local path; only the local thumbnails are removed
+- Deleting an attachment no longer deletes a cloud object that other attachment rows still use. Copies (`Attachment#copy`, e.g. issue copy) and rows deduplicated by earlier versions share `disk_filename`; the object is now deleted only with its last row, as core does for local files
+- The cloud object is deleted after the destroy commits (`after_commit on: :destroy`), so a rolled-back destroy keeps it
+- Object keys use `disk_directory` (set before the upload) instead of the month of `created_on`. Copied rows created in a later month pointed at a missing key (404, no thumbnail). Rows without a `YYYY/MM` `disk_directory` keep the `created_on` fallback
 
 ### Added
 
